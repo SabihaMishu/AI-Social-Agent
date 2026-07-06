@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Social Agent — Campaign Dispatcher</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>⚡</text></svg>">
+</head>
+<body>
+    <div class="container">
+        <div class="glass-card">
+            <h1>AI Social Agent</h1>
+            <p class="subtitle">Enter your topic and schedule to generate, approve, and distribute social media content automatically.</p>
+            
+            <form id="campaignForm">
+                <div class="form-group">
+                    <label for="topic">Campaign Topic</label>
+                    <textarea id="topic" name="topic" placeholder="e.g. Launching a new eco-friendly water bottle line made from sugarcane..." required></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="schedule">Publish Schedule</label>
+                    <input type="datetime-local" id="schedule" name="schedule" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Publish Platforms</label>
+                    <div class="checkbox-group">
+                        <label class="checkbox-label">
+                            <input type="checkbox" name="platforms" value="facebook" checked>
+                            <span>Facebook</span>
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox" name="platforms" value="instagram" checked>
+                            <span>Instagram</span>
+                        </label>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn" id="submitBtn">
+                    <span>Generate Campaign</span>
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Notification Toast -->
+    <div id="toast" class="toast">
+        <span id="toastIcon"></span>
+        <span id="toastMessage"></span>
+    </div>
+
+    <script>
+        // Set default schedule to current time + 1 hour
+        const now = new Date();
+        now.setHours(now.getHours() + 1);
+        const formatDateTime = (date) => {
+            const tzoffset = date.getTimezoneOffset() * 60000; //offset in milliseconds
+            const localISOTime = (new Date(date - tzoffset)).toISOString().slice(0, 16);
+            return localISOTime;
+        };
+        document.getElementById('schedule').value = formatDateTime(now);
+
+        const form = document.getElementById('campaignForm');
+        const submitBtn = document.getElementById('submitBtn');
+        const toast = document.getElementById('toast');
+        const toastIcon = document.getElementById('toastIcon');
+        const toastMessage = document.getElementById('toastMessage');
+
+        function showToast(message, type = 'success') {
+            toastMessage.textContent = message;
+            toast.className = 'toast show ' + type;
+            toastIcon.textContent = type === 'success' ? '✅' : '❌';
+            
+            setTimeout(() => {
+                toast.className = 'toast';
+            }, 4000);
+        }
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            // Disable button during submit
+            submitBtn.disabled = true;
+            const originalBtnText = submitBtn.innerHTML;
+            submitBtn.innerHTML = '<span>Processing...</span>';
+
+            const topic = document.getElementById('topic').value;
+            const schedule = document.getElementById('schedule').value;
+            const checkboxes = document.querySelectorAll('input[name="platforms"]:checked');
+            const platforms = Array.from(checkboxes).map(cb => cb.value);
+
+            if (platforms.length === 0) {
+                showToast('Please select at least one platform.', 'error');
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = originalBtnText;
+                return;
+            }
+
+            try {
+                const response = await fetch('/webhook/submit', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        topic,
+                        schedule,
+                        platforms
+                    })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    showToast('Campaign request dispatched to workflow!', 'success');
+                    form.reset();
+                    document.getElementById('schedule').value = formatDateTime(now);
+                } else {
+                    showToast(data.error || 'Failed to dispatch campaign.', 'error');
+                }
+            } catch (err) {
+                showToast('Connection to dispatch server failed.', 'error');
+                console.error(err);
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = originalBtnText;
+            }
+        });
+    </script>
+</body>
+</html>

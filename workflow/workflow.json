@@ -1,0 +1,477 @@
+{
+  "name": "AI Social Media Automation Workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "submit-campaign",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "a4d8c6d1-137b-4ea6-b9a3-9cb558b0f801",
+      "name": "Webhook: Submit Campaign",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [
+        380,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "model": "gpt-4o-mini",
+        "prompt": "Write an engaging social media caption between 90 and 150 words about the following topic:\n\n\"{{ $json.body.topic }}\"\n\nFormatting rules:\n1. Use clean paragraph breaks\n2. Use bullet points if appropriate\n3. Add 3-5 relevant hashtags at the end\n4. Write in a professional, engaging, yet conversational tone.",
+        "options": {
+          "temperature": 0.7
+        }
+      },
+      "id": "c3b9a7d2-248c-4fa7-a9c4-0cb669c1f902",
+      "name": "OpenAI: Generate Caption",
+      "type": "n8n-nodes-base.openAi",
+      "typeVersion": 1,
+      "position": [
+        600,
+        240
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": "mock-openai-credential-id",
+          "name": "OpenAI API Connection"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "values": {
+          "string": [
+            {
+              "name": "topic",
+              "value": "={{ $('Webhook: Submit Campaign').item.json.body.topic }}"
+            },
+            {
+              "name": "schedule",
+              "value": "={{ $('Webhook: Submit Campaign').item.json.body.schedule }}"
+            },
+            {
+              "name": "platforms",
+              "value": "={{ $('Webhook: Submit Campaign').item.json.body.platforms.join(',') }}"
+            },
+            {
+              "name": "caption",
+              "value": "={{ $json.choices[0].message.content }}"
+            },
+            {
+              "name": "cardUrl",
+              "value": "=http://localhost:3000/card/view?topic={{ encodeURIComponent($('Webhook: Submit Campaign').item.json.body.topic) }}&caption={{ encodeURIComponent($json.choices[0].message.content) }}&schedule={{ encodeURIComponent($('Webhook: Submit Campaign').item.json.body.schedule) }}&platforms={{ encodeURIComponent($('Webhook: Submit Campaign').item.json.body.platforms.join(',')) }}"
+            },
+            {
+              "name": "approveUrl",
+              "value": "=http://localhost:3000/approve?executionId={{ $executionId }}&topic={{ encodeURIComponent($('Webhook: Submit Campaign').item.json.body.topic) }}&schedule={{ encodeURIComponent($('Webhook: Submit Campaign').item.json.body.schedule) }}&platforms={{ encodeURIComponent($('Webhook: Submit Campaign').item.json.body.platforms.join(',')) }}"
+            },
+            {
+              "name": "rejectUrl",
+              "value": "=http://localhost:3000/reject?executionId={{ $executionId }}&topic={{ encodeURIComponent($('Webhook: Submit Campaign').item.json.body.topic) }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "e5f2a1b9-d3c4-4b5c-897c-9b8d7e6f5a43",
+      "name": "Set: Context & Links",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 1,
+      "position": [
+        820,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "sendTo": "admin@example.com",
+        "subject": "=Action Required: Approve Post for \"{{ $json.topic.substring(0, 30) }}...\"",
+        "emailType": "html",
+        "htmlBody": "=<!DOCTYPE html>\n<html>\n<head>\n    <meta charset=\"utf-8\">\n</head>\n<body style=\"font-family: sans-serif; background-color: #f6f9fc; padding: 20px;\">\n    <table width=\"100%\" style=\"max-width: 600px; background-color: white; border-radius: 12px; margin: auto; border: 1px solid #e2e8f0; overflow: hidden;\">\n        <tr>\n            <td style=\"background: #6366f1; padding: 20px; text-align: center; color: white;\">\n                <h2 style=\"margin: 0;\">Campaign Review Request</h2>\n            </td>\n        </tr>\n        <tr>\n            <td style=\"padding: 30px;\">\n                <p>A social media campaign is ready for approval:</p>\n                <div style=\"background: #f8fafc; border-left: 4px solid #6366f1; padding: 15px; margin-bottom: 20px;\">\n                    <strong>Topic:</strong><br>{{ $json.topic }}\n                </div>\n                <div style=\"background: #f8fafc; border-left: 4px solid #10b981; padding: 15px; margin-bottom: 20px;\">\n                    <strong>Generated Caption:</strong><br><p style=\"white-space: pre-line;\">{{ $json.caption }}</p>\n                </div>\n                <table width=\"100%\" style=\"margin-bottom: 20px; font-size: 14px; border-bottom: 1px solid #e2e8f0; padding-bottom: 10px;\">\n                    <tr><td><strong>Schedule:</strong></td><td align=\"right\">{{ $json.schedule }}</td></tr>\n                    <tr><td><strong>Platforms:</strong></td><td align=\"right\" style=\"text-transform: capitalize;\">{{ $json.platforms }}</td></tr>\n                </table>\n                <p align=\"center\">\n                    <a href=\"{{ $json.cardUrl }}\" target=\"_blank\" style=\"display: inline-block; padding: 10px 20px; background: #0f172a; color: white; text-decoration: none; border-radius: 6px; font-weight: bold; margin-bottom: 20px;\">🖼️ View Full Image Card</a>\n                </p>\n                <table width=\"100%\">\n                    <tr>\n                        <td width=\"50%\" align=\"center\">\n                            <a href=\"{{ $json.approveUrl }}\" target=\"_blank\" style=\"display: block; padding: 15px; background: #10b981; color: white; text-decoration: none; border-radius: 6px; font-weight: bold; margin-right: 5px;\">✅ Approve & Publish</a>\n                        </td>\n                        <td width=\"50%\" align=\"center\">\n                            <a href=\"{{ $json.rejectUrl }}\" target=\"_blank\" style=\"display: block; padding: 15px; background: #ef4444; color: white; text-decoration: none; border-radius: 6px; font-weight: bold; margin-left: 5px;\">❌ Reject Post</a>\n                        </td>\n                    </tr>\n                </table>\n            </td>\n        </tr>\n    </table>\n</body>\n</html>",
+        "options": {}
+      },
+      "id": "f8a7b6c5-4d3e-2f1a-b0c9-d8e7f6a5b4c3",
+      "name": "Gmail: Send Approval Email",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2,
+      "position": [
+        1040,
+        240
+      ],
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "mock-gmail-credential-id",
+          "name": "Gmail Connection"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "Campaign generation completed. Sent email to administrator for review.",
+        "options": {}
+      },
+      "id": "e1d2c3b4-a5f6-7e8d-9c0b-1a2b3c4d5e6f",
+      "name": "Respond to Submitter",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [
+        1260,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "approval-callback",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "b8a9c7d6-3e4f-5a6b-7c8d-9e0f1a2b3c4d",
+      "name": "Webhook: Approval Callback",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [
+        380,
+        460
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "Decision received. Continuing workflow execution.",
+        "options": {}
+      },
+      "id": "f5e4d3c2-b1a0-9e8d-7c6b-5a4b3c2d1e0f",
+      "name": "Respond to Express Callback",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [
+        600,
+        460
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "boolean": [
+            {
+              "value1": "={{ $json.body.approved }}",
+              "value2": true
+            }
+          ]
+        }
+      },
+      "id": "d1c2b3a4-e5f6-7a8b-9c0d-1e2f3a4b5c6d",
+      "name": "IF: Approved?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [
+        820,
+        460
+      ]
+    },
+    {
+      "parameters": {
+        "resume": "specificTime",
+        "timestamp": "={{ $('Webhook: Approval Callback').item.json.body.schedule }}"
+      },
+      "id": "c8b7a6d5-e4f3-2a1b-0c9d-8e7f6a5b4c3d",
+      "name": "Wait: Until Scheduled Date",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1,
+      "position": [
+        1040,
+        420
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "string": [
+            {
+              "value1": "={{ $('Webhook: Approval Callback').item.json.body.platforms }}",
+              "operation": "contains",
+              "value2": "facebook"
+            }
+          ]
+        }
+      },
+      "id": "b3a2c1d0-e9f8-7a6b-5c4d-3e2f1a0b9c8d",
+      "name": "IF: Publish to FB?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [
+        1260,
+        420
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://localhost:3000/publish/facebook",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"topic\": \"{{ $('Webhook: Approval Callback').item.json.body.topic }}\",\n  \"caption\": \"{{ $('Webhook: Submit Campaign').item.json.body.topic }}\",\n  \"schedule\": \"{{ $('Webhook: Approval Callback').item.json.body.schedule }}\"\n}",
+        "options": {}
+      },
+      "id": "a9b8c7d6-e5f4-3a2b-1c0d-9e8f7a6b5c4d",
+      "name": "HTTP: Publish FB",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [
+        1480,
+        380
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "string": [
+            {
+              "value1": "={{ $('Webhook: Approval Callback').item.json.body.platforms }}",
+              "operation": "contains",
+              "value2": "instagram"
+            }
+          ]
+        }
+      },
+      "id": "f8e7d6c5-b4a3-2f1e-0d9c-8b7a6f5e4d3c",
+      "name": "IF: Publish to IG?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [
+        1700,
+        420
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://localhost:3000/publish/instagram",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"topic\": \"{{ $('Webhook: Approval Callback').item.json.body.topic }}\",\n  \"caption\": \"{{ $('Webhook: Submit Campaign').item.json.body.topic }}\",\n  \"schedule\": \"{{ $('Webhook: Approval Callback').item.json.body.schedule }}\"\n}",
+        "options": {}
+      },
+      "id": "e9d8c7b6-a5f4-3e2d-1c0b-9a8f7e6d5c4b",
+      "name": "HTTP: Publish IG",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [
+        1920,
+        380
+      ]
+    },
+    {
+      "parameters": {
+        "sendTo": "admin@example.com",
+        "subject": "=Successfully Published: \"{{ $('Webhook: Approval Callback').item.json.body.topic.substring(0, 30) }}...\"",
+        "emailType": "html",
+        "htmlBody": "=<!DOCTYPE html>\n<html>\n<body>\n  <h3>Campaign Published!</h3>\n  <p>The campaign \"{{ $('Webhook: Approval Callback').item.json.body.topic }}\" has been successfully published to your active social feeds.</p>\n  <p><strong>Published At:</strong> {{ new Date().toLocaleString() }}</p>\n</body>\n</html>",
+        "options": {}
+      },
+      "id": "c1b2a3d4-e5f6-7a8b-9c0d-1e2f3a4b5c6d",
+      "name": "Gmail: Sent Publish Success",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2,
+      "position": [
+        2140,
+        420
+      ],
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "mock-gmail-credential-id",
+          "name": "Gmail Connection"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "admin@example.com",
+        "subject": "=Campaign Rejected: \"{{ $json.body.topic.substring(0, 30) }}...\"",
+        "emailType": "html",
+        "htmlBody": "=<!DOCTYPE html>\n<html>\n<body>\n  <h3>Campaign Rejected</h3>\n  <p>The campaign topic \"{{ $json.body.topic }}\" was rejected and the publishing cycle has been aborted.</p>\n</body>\n</html>",
+        "options": {}
+      },
+      "id": "d8c7b6a5-f4e3-2d1c-0b9a-8f7e6d5c4b3a",
+      "name": "Gmail: Sent Reject Notification",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2,
+      "position": [
+        1040,
+        560
+      ],
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "mock-gmail-credential-id",
+          "name": "Gmail Connection"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Webhook: Submit Campaign": {
+      "main": [
+        [
+          {
+            "node": "OpenAI: Generate Caption",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI: Generate Caption": {
+      "main": [
+        [
+          {
+            "node": "Set: Context & Links",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set: Context & Links": {
+      "main": [
+        [
+          {
+            "node": "Gmail: Send Approval Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gmail: Send Approval Email": {
+      "main": [
+        [
+          {
+            "node": "Respond to Submitter",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook: Approval Callback": {
+      "main": [
+        [
+          {
+            "node": "Respond to Express Callback",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Respond to Express Callback": {
+      "main": [
+        [
+          {
+            "node": "IF: Approved?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF: Approved?": {
+      "main": [
+        [
+          {
+            "node": "Wait: Until Scheduled Date",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Gmail: Sent Reject Notification",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait: Until Scheduled Date": {
+      "main": [
+        [
+          {
+            "node": "IF: Publish to FB?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF: Publish to FB?": {
+      "main": [
+        [
+          {
+            "node": "HTTP: Publish FB",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "IF: Publish to IG?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP: Publish FB": {
+      "main": [
+        [
+          {
+            "node": "IF: Publish to IG?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF: Publish to IG?": {
+      "main": [
+        [
+          {
+            "node": "HTTP: Publish IG",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Gmail: Sent Publish Success",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP: Publish IG": {
+      "main": [
+        [
+          {
+            "node": "Gmail: Sent Publish Success",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionTimeout": -1
+  },
+  "meta": {
+    "instanceId": "e1f2b3a4c5d6e7f8a9b0c1d2e3f4a5b6"
+  }
+}

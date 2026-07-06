@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Social Graphic Preview</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&family=Plus+Jakarta+Sans:wght@400;600&display=swap');
+
+        :root {
+            --bg-grad: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #311042 100%);
+            --card-bg: rgba(255, 255, 255, 0.03);
+            --card-border: rgba(255, 255, 255, 0.08);
+            --primary: #818cf8;
+            --accent: #f43f5e;
+            --text-main: #f8fafc;
+            --text-muted: #cbd5e1;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background: var(--bg-grad);
+            width: 1200px;
+            height: 630px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            color: var(--text-main);
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Ambient glowing circles */
+        .glow-circle {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(100px);
+            z-index: 1;
+        }
+
+        .glow-1 {
+            width: 400px;
+            height: 400px;
+            background: rgba(99, 102, 241, 0.15);
+            top: -100px;
+            left: -100px;
+        }
+
+        .glow-2 {
+            width: 500px;
+            height: 500px;
+            background: rgba(244, 63, 94, 0.1);
+            bottom: -150px;
+            right: -100px;
+        }
+
+        .card-container {
+            position: relative;
+            z-index: 2;
+            width: 1100px;
+            height: 530px;
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            backdrop-filter: blur(20px);
+            border-radius: 32px;
+            padding: 4rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            box-shadow: 0 24px 48px -12px rgba(0, 0, 0, 0.5);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .brand-logo {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-family: 'Outfit', sans-serif;
+            font-weight: 800;
+            font-size: 1.5rem;
+            letter-spacing: -0.02em;
+            background: linear-gradient(135deg, #ffffff 0%, #cbd5e1 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .brand-icon {
+            width: 32px;
+            height: 32px;
+            background: linear-gradient(135deg, #6366f1 0%, #ec4899 100%);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+            color: white;
+            font-weight: bold;
+            box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
+        }
+
+        .date-badge {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 0.5rem 1.2rem;
+            border-radius: 99px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--primary);
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+        }
+
+        .card-body {
+            margin: 2rem 0;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .topic-title {
+            font-family: 'Outfit', sans-serif;
+            font-size: 3rem;
+            font-weight: 800;
+            line-height: 1.15;
+            margin-bottom: 1.5rem;
+            background: linear-gradient(135deg, #ffffff 20%, #cbd5e1 60%, #818cf8 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: -0.03em;
+            max-height: 140px;
+            overflow: hidden;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+        }
+
+        .caption-excerpt {
+            font-size: 1.25rem;
+            line-height: 1.6;
+            color: var(--text-muted);
+            max-width: 900px;
+            max-height: 120px;
+            overflow: hidden;
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+        }
+
+        .card-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+            padding-top: 1.5rem;
+        }
+
+        .social-tags {
+            display: flex;
+            gap: 0.75rem;
+        }
+
+        .tag {
+            font-size: 0.8rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            padding: 0.35rem 0.8rem;
+            border-radius: 6px;
+        }
+
+        .tag-campaign {
+            background: rgba(99, 102, 241, 0.15);
+            color: #818cf8;
+            border: 1px solid rgba(99, 102, 241, 0.2);
+        }
+
+        .tag-platform {
+            background: rgba(244, 63, 94, 0.15);
+            color: #fb7185;
+            border: 1px solid rgba(244, 63, 94, 0.2);
+        }
+
+        .watermark {
+            font-size: 0.9rem;
+            color: rgba(255, 255, 255, 0.3);
+            font-weight: 600;
+            letter-spacing: 0.05em;
+        }
+    </style>
+</head>
+<body>
+    <div class="glow-circle glow-1"></div>
+    <div class="glow-circle glow-2"></div>
+
+    <div class="card-container">
+        <div class="card-header">
+            <div class="brand-logo">
+                <div class="brand-icon">⚡</div>
+                <span>Social Agent AI</span>
+            </div>
+            <div class="date-badge" id="scheduleText">SCHEDULED</div>
+        </div>
+
+        <div class="card-body">
+            <h1 class="topic-title" id="topicText">Your Campaign Topic Goes Here</h1>
+            <p class="caption-excerpt" id="captionText">
+                This is a placeholder for your AI-generated caption. It will display a preview of the content generated by OpenAI, summarizing the essence of the post.
+            </p>
+        </div>
+
+        <div class="card-footer">
+            <div class="social-tags" id="tagsList">
+                <span class="tag tag-campaign">AI CAMPAIGN</span>
+            </div>
+            <div class="watermark">POWERED BY N8N & OPENAI</div>
+        </div>
+    </div>
+
+    <script>
+        // Dynamically populates parameters from URL queries for quick rendering
+        const urlParams = new URLSearchParams(window.location.search);
+        
+        const topic = urlParams.get('topic');
+        const caption = urlParams.get('caption');
+        const schedule = urlParams.get('schedule');
+        const platforms = urlParams.get('platforms');
+
+        if (topic) {
+            document.getElementById('topicText').textContent = topic;
+        }
+        
+        if (caption) {
+            document.getElementById('captionText').textContent = caption;
+        }
+        
+        if (schedule) {
+            try {
+                const date = new Date(schedule);
+                document.getElementById('scheduleText').textContent = date.toLocaleDateString(undefined, { 
+                    month: 'short', 
+                    day: 'numeric', 
+                    hour: '2-digit', 
+                    minute: '2-digit' 
+                });
+            } catch(e) {
+                // Ignore parsing errors and keep default
+            }
+        }
+
+        if (platforms) {
+            const platformList = platforms.split(',');
+            const tagsList = document.getElementById('tagsList');
+            platformList.forEach(p => {
+                if (p.trim()) {
+                    const tag = document.createElement('span');
+                    tag.className = 'tag tag-platform';
+                    tag.textContent = p.trim().toUpperCase();
+                    tagsList.appendChild(tag);
+                }
+            });
+        }
+    </script>
+</body>
+</html>

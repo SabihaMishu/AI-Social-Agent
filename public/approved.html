@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Post Approved — AI Social Agent</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>✅</text></svg>">
+</head>
+<body>
+    <div class="container">
+        <div class="glass-card" style="text-align: center;">
+            <div class="status-icon success">✓</div>
+            <h1 class="status-title">Campaign Approved</h1>
+            <p class="status-desc">The content has been verified and will be published according to the selected schedule.</p>
+            
+            <div class="card-preview" id="postDetails" style="display: none;">
+                <div id="platformTags"></div>
+                <h4 style="margin-bottom: 0.5rem; font-family: var(--font-heading);">Approved Topic</h4>
+                <p id="topicText" style="color: var(--text-secondary); margin-bottom: 1rem; font-size: 0.95rem;"></p>
+                <h4 style="margin-bottom: 0.5rem; font-family: var(--font-heading);">Publishing At</h4>
+                <p id="scheduleText" style="color: var(--text-secondary); font-size: 0.95rem;"></p>
+            </div>
+
+            <a href="index.html" class="btn btn-secondary" style="margin-top: 2rem;">Back to Dashboard</a>
+        </div>
+    </div>
+
+    <script>
+        // Extract query params to render details if available
+        const urlParams = new URLSearchParams(window.location.search);
+        const topic = urlParams.get('topic');
+        const schedule = urlParams.get('schedule');
+        const platforms = urlParams.get('platforms');
+
+        if (topic || schedule || platforms) {
+            document.getElementById('postDetails').style.display = 'block';
+            if (topic) document.getElementById('topicText').textContent = topic;
+            if (schedule) {
+                const date = new Date(schedule);
+                document.getElementById('scheduleText').textContent = date.toLocaleString();
+            }
+            if (platforms) {
+                const platformList = platforms.split(',');
+                const tagsContainer = document.getElementById('platformTags');
+                platformList.forEach(p => {
+                    const span = document.createElement('span');
+                    span.className = 'card-tag ' + (p.trim() === 'facebook' ? 'fb' : 'ig');
+                    span.textContent = p.trim().toUpperCase();
+                    tagsContainer.appendChild(span);
+                    tagsContainer.appendChild(document.createTextNode(' '));
+                });
+            }
+        }
+    </script>
+</body>
+</html>

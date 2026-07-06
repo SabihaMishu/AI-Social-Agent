@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Post Rejected — AI Social Agent</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>❌</text></svg>">
+</head>
+<body>
+    <div class="container">
+        <div class="glass-card" style="text-align: center;">
+            <div class="status-icon error">✕</div>
+            <h1 class="status-title">Campaign Rejected</h1>
+            <p class="status-desc">The content generation process has been cancelled and will not be published.</p>
+            
+            <div class="card-preview" id="postDetails" style="display: none;">
+                <h4 style="margin-bottom: 0.5rem; font-family: var(--font-heading);">Rejected Topic</h4>
+                <p id="topicText" style="color: var(--text-secondary); margin-size: 0.95rem;"></p>
+            </div>
+
+            <a href="index.html" class="btn btn-secondary" style="margin-top: 2rem;">Back to Dashboard</a>
+        </div>
+    </div>
+
+    <script>
+        const urlParams = new URLSearchParams(window.location.search);
+        const topic = urlParams.get('topic');
+
+        if (topic) {
+            document.getElementById('postDetails').style.display = 'block';
+            document.getElementById('topicText').textContent = topic;
+        }
+    </script>
+</body>
+</html>
